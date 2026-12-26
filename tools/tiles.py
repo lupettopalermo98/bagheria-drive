@@ -35,14 +35,15 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from bake import (KX, KZ, LAT0, LON0, area, building_height, flat, hash01, lidar_shape,  # noqa: E402
                   load_terrarium, stitch, unproj)
+from bagheria_config import BBOX_LL, CITY_NAME  # noqa: E402
 from despike import despike_grid  # noqa: E402
 from props import node_item as osm_node_item, sign_data as osm_sign_data  # noqa: E402
 
 CITY = os.path.join(ROOT, "data", "city")
 WORLD = os.path.join(ROOT, "world")
 T = 500
-BBOX_LL = (38.045, 13.235, 38.230, 13.455)  # s, w, n, e (docs/TILES.md); Palermo's municipal boundary (OSM relation 39513) spans 38.0499..38.2246, 13.2422..13.4521
-UA = "palermo-drive-tiles/0.1 (hobby three.js game, OSM ODbL data; contact via github EBonura)"
+
+UA = "bagheria-drive/0.1 (hobby three.js game, OSM ODbL data; contact via github lupettopalermo98)"
 ENDPOINTS = ["https://z.overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter"]
 
 # Sub-boxes for fetching: 4 x 3 boxes, split further automatically when Overpass gives up.
