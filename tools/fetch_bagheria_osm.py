@@ -18,6 +18,8 @@ import time
 import urllib.parse
 import urllib.request
 
+from bagheria_config import BBOX_LL
+
 RELATIONS = (39531, 39491)  # Bagheria, Santa Flavia
 OVERPASS = (
     "https://overpass-api.de/api/interpreter",
@@ -37,6 +39,7 @@ def query_text() -> str:
 (
   way(area.municipalities);
   relation(area.municipalities);
+  way["natural"="coastline"]({BBOX_LL[0]},{BBOX_LL[1]},{BBOX_LL[2]},{BBOX_LL[3]});
 );
 (._;>;);
 out body;
