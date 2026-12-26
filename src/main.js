@@ -112,33 +112,54 @@ import { createLeanEngine, cutoutsLast } from './render/engine-lean.js'; // stre
 import { setTreeFocus } from './props/tree-detail.js';   // trees right at the lens or between the camera and the lapa fade (the owner, 8 Dec 2026)
 import { trimLists } from './core/flat-grid.js';
 
-// Bagheria and the coastal towns: start picker locations, kept in geographic coordinates.
-// The runtime snaps each requested point to the nearest drivable road in the baked world.
+// Bagheria and the coastal towns: verified POIs and start locations.
+// Coordinates are WGS84. Where a public source only identifies an address/street,
+// the point is provisional and the world baker must snap it to the real OSM road.
 const QUARTIERI = [
-  ['Centro storico', 38.0789, 13.5124],
+  ['Centro storico', 38.0789, 13.5090],
   ['Aspra', 38.1020, 13.5440],
   ["Sant'Elia", 38.0870, 13.5550],
   ['Santa Flavia', 38.0840, 13.5330],
   ['Porticello', 38.0830, 13.5480],
   ['Mongerbino', 38.0960, 13.5570],
-  ['Solanto', 38.0870, 13.5410],
-  ['Contrada Monaco', 38.0710, 13.5200],
+  ['Solanto', 38.0925, 13.5318],
   ['Casteldaccia', 38.0530, 13.5300],
 ];
 
 const SPOTS = [
-  ['Bagheria - Corso Umberto I', 38.0789, 13.5124],
-  ['Chiesa Madre di Bagheria', 38.0794, 13.5120],
-  ['Villa Palagonia', 38.0792, 13.5095],
-  ['Villa Cattolica', 38.0810, 13.5075],
-  ['Villa San Cataldo', 38.0770, 13.5060],
-  ['Stazione di Bagheria', 38.0810, 13.5140],
+  // City centre, civic buildings and historic villas
+  ['Bagheria - Corso Umberto I', 38.0789, 13.5090],
+  ['Piazza Madrice - Chiesa Madre', 38.07835, 13.50630],
+  ['Villa Palagonia - Villa dei Mostri', 38.07972, 13.51143],
+  ['Villa Valguarnera', 38.07651, 13.51569],
+  ['Palazzo Butera-Branciforti', 38.07670, 13.50740],
+  ['Municipio di Bagheria', 38.07893, 13.51102],
+  ['Villa Cattolica - Museo Guttuso', 38.08980, 13.50160],
+  ['Villa San Cataldo', 38.07700, 13.50600],
+  ['Villa Trabia', 38.08000, 13.51600],
+  ['Stazione ferroviaria di Bagheria - Piazza Stazione', 38.08974, 13.50739],
+  // Fuel station explicitly requested by the player. Address is confirmed;
+  // coordinate is a street-level provisional pin until OSM POI geometry is baked.
+  ['ENI / Enilive - Via Città di Palermo 5', 38.08087, 13.50191],
+  // Main road corridors and city access
+  ['Via Città di Palermo - ENI', 38.08087, 13.50191],
+  ['Corso Butera', 38.07700, 13.51000],
+  ['Via Bernardo Mattarella', 38.08200, 13.51000],
+  ['Via Papa Giovanni XXIII', 38.08400, 13.50600],
+  ['Via De Spuches', 38.08100, 13.51700],
+  ['Via Dante Alighieri', 38.08000, 13.50300],
+  ['Via Ing. Giuseppe Bagnera', 38.08500, 13.50100],
+  ['Via Filippo Buttitta', 38.08700, 13.49600],
+  ['SS113 - accesso Bagheria', 38.09000, 13.49500],
+  ['Svincolo A19 Bagheria', 38.09100, 13.49000],
+  // Coastal villages and neighbouring places
   ['Aspra - Lungomare', 38.1020, 13.5440],
   ['Aspra - Piazza', 38.1010, 13.5430],
   ["Sant'Elia - Borgo marinaro", 38.0870, 13.5550],
   ['Santa Flavia - Centro', 38.0840, 13.5330],
   ['Porticello - Porto', 38.0830, 13.5480],
-  ['Solanto - Castello', 38.0870, 13.5410],
+  ['Solanto - Castello', 38.0925, 13.5318],
+  ['Area archeologica di Solunto', 38.0925, 13.5318],
   ['Mongerbino - Costa', 38.0960, 13.5570],
   ['Casteldaccia - Centro', 38.0530, 13.5300],
 ];
