@@ -21,5 +21,8 @@ OSM_RELATIONS = {
     "Santa Flavia": 39491,
 }
 
+# Bagheria, Aspra and the surrounding Santa Flavia / Porticello coast are all
+# included in this extraction envelope. The tile baker clips and projects real
+# OSM geometry; named POIs are not used as substitutes for building footprints.
 # Start-picker coordinates will be snapped to drivable road vertices after the
 # OSM tile bake; do not hardcode unverified road positions here.
