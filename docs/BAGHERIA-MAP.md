@@ -1,0 +1,64 @@
+# MAFIA – TERRA DI BAGHERIA
+
+## Obiettivo
+
+Mantenere il gioco originale di Palermo Drive (motore Three.js, guida, veicoli,
+garage, interfaccia, missioni, traffico, audio, salvataggi e multiplayer) e
+sostituire il mondo geografico di Palermo con un mondo basato su Bagheria e
+sul territorio richiesto: Aspra, Sant'Elia, Santa Flavia e Porticello.
+
+Questa è una conversione della mappa, non una riscrittura del gioco.
+
+## Regole di progetto
+
+- Non modificare o rimuovere i sistemi di gameplay salvo gli adattamenti
+  strettamente necessari per coordinate, confini, punti di partenza e luoghi.
+- Conservare il motore di streaming a tile da 500 metri e il formato dati
+  previsto da `docs/TILES.md`.
+- Mantenere una proiezione locale coerente in tutti gli strumenti di bake e
+  nel runtime: `tools/bake.py`, `tools/tiles.py`, `src/core/core.js`,
+  manifest e dati di gioco.
+- Ricavare i confini da dati geografici verificabili (OpenStreetMap e fonti
+  territoriali aperte), non da coordinate inventate.
+- Rispettare le licenze: codice MIT; dati OpenStreetMap ODbL con attribuzione;
+  modelli, musiche e altri asset mantengono le rispettive licenze.
+- Non pubblicare la nuova mappa come completa finché tile, terreno, costa,
+  minimappa, punti di partenza e test di guida non sono stati verificati.
+
+## Ambito geografico
+
+Il mondo deve comprendere Bagheria, Aspra, Sant'Elia, Santa Flavia e Porticello,
+con le strade di collegamento necessarie a formare un'unica area esplorabile.
+Il rettangolo geografico definitivo (sud, ovest, nord, est) sarà derivato dai
+confini e dalle località effettivamente incluse nei dati OSM.
+
+## Sequenza di conversione
+
+1. Definire il bounding box geografico e il punto origine della proiezione.
+2. Aggiornare l'estrazione OSM e il bake per produrre edifici, strade, aree,
+   arredo urbano e costa del nuovo territorio.
+3. Generare terreno e quote usando fonti altimetriche aperte disponibili per
+   l'area, senza riutilizzare il terreno di Palermo.
+4. Generare manifest e tile da 500 m, verificando continuità ai bordi.
+5. Adattare minimappa, mappa di selezione, spawn e luoghi nominati.
+6. Sostituire i riferimenti geografici specifici di Palermo nei punti di
+   gameplay (missioni, gare, fermate, landmark e percorsi), preservando i
+   relativi sistemi.
+7. Eseguire controlli di caricamento, collisioni, traffico, navigazione,
+   prestazioni e salvataggio prima della pubblicazione.
+
+## Stato iniziale
+
+- [x] Fork indipendente del repository originale.
+- [x] Branch di lavoro `bagheria-map`.
+- [x] Piano di conversione documentato.
+- [ ] Confini geografici verificati.
+- [ ] Nuovi dati OSM e terreno.
+- [ ] Nuovi tile e manifest.
+- [ ] Minimap, spawn e luoghi adattati.
+- [ ] Test di gioco e pubblicazione.
+
+## Nota
+
+I file originali di Palermo restano intatti su `main`. Tutto il lavoro di
+conversione viene sviluppato nel branch `bagheria-map`.
