@@ -45,6 +45,9 @@ jobs:
       - name: Generate the streamed 500 m world tiles
         run: python tools/tiles.py --overpass
 
+      - name: Rebuild the far-city 3D skyline from Bagheria building footprints
+        run: node tools/farcity.mjs
+
       - name: Build the start-screen map from the new Bagheria tiles
         run: python tools/startmap.py
 
@@ -69,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bagheria-data.js src/core/core.js index.html assets/ui/startmap.json world/manifest.json world/tiles
+          git add bagheria-data.js src/core/core.js index.html assets/ui/startmap.json assets/world/far.bin world/manifest.json world/tiles
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
