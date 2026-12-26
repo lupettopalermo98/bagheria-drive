@@ -112,138 +112,36 @@ import { createLeanEngine, cutoutsLast } from './render/engine-lean.js'; // stre
 import { setTreeFocus } from './props/tree-detail.js';   // trees right at the lens or between the camera and the lapa fade (the owner, 8 Dec 2026)
 import { trimLists } from './core/flat-grid.js';
 
-// Neighbourhoods for the start picker's second tab: OSM place=suburb/neighbourhood/quarter nodes inside the comune
-// (plus Noce and Zisa from Nominatim, which have no place node).
+// Bagheria and the coastal towns: start picker locations, kept in geographic coordinates.
+// The runtime snaps each requested point to the nearest drivable road in the baked world.
 const QUARTIERI = [
-  ['Albergheria', 38.111251, 13.358334], ['Il Capo', 38.117661, 13.355602], ['Kalsa', 38.115137, 13.367461], ['La Loggia', 38.119866, 13.364662],
-  ['Olivuzza', 38.120092, 13.342101], ['Zisa', 38.1161147, 13.3411786], ['Noce', 38.1219509, 13.3334578], ['Altarello', 38.110381, 13.324993],
-  ['Baida', 38.114102, 13.297628], ['Boccadifalco', 38.108972, 13.306518], ['Borgo Nuovo', 38.129106, 13.294677], ['Bellolampo', 38.137249, 13.273214],
-  ['Passo di Rigano', 38.126318, 13.313429], ['Uditore', 38.132088, 13.325215], ['Cruillas', 38.143188, 13.320218], ['Inserra', 38.153439, 13.301051],
-  ['Quartiere Matteotti', 38.141886, 13.342916], ['Resuttana', 38.154198, 13.333469], ['San Lorenzo', 38.160828, 13.325925], ['Patti', 38.171209, 13.319675],
-  ['Pallavicino', 38.172533, 13.327618], ['Cardillo', 38.174603, 13.299546], ['Zen', 38.180561, 13.317062], ['Tommaso Natale', 38.190099, 13.287014],
-  ['Sferracavallo', 38.198467, 13.277152], ['Partanna', 38.196114, 13.310577], ['Mondello', 38.206214, 13.324552], ['Valdesi', 38.196173, 13.330951],
-  ['Addaura', 38.188966, 13.351365], ['Vergine Maria', 38.165799, 13.367677], ['Arenella', 38.152782, 13.375014], ['Acquasanta', 38.145398, 13.367408],
-  ['Villaggio Santa Rosalia', 38.09855, 13.350514], ['Pagliarelli', 38.089992, 13.331153], ['Villagrazia', 38.077792, 13.335862], ['Molara', 38.08161, 13.310733],
-  ['Falsomiele', 38.089746, 13.357153], ['Chiavelli', 38.082498, 13.368055], ['Guadagna', 38.098424, 13.368817], ['Settecannoli', 38.10056, 13.38309],
-  ['Romagnolo', 38.104641, 13.388605], ['Brancaccio', 38.095578, 13.383682], ['Ciaculli', 38.078302, 13.401197], ['Roccella', 38.092384, 13.410641],
-  ['Bandita', 38.097383, 13.416877], ['Acqua dei Corsari', 38.091611, 13.430685], ['Pomara', 38.084645, 13.43419], ['Croce Verde', 38.069522, 13.417503],
-  ['Monte Pellegrino', 38.1600, 13.3545], ['Parco della Favorita', 38.1620, 13.3330], ['Politeama / Libertà', 38.1315, 13.3520], // groupings for the start picker (no OSM place node of their own)
-  // The towns around Palermo that have tiles (the bake box, docs/TILES.md). Each group sits on its start point below, a road vertex of the world tiles.
-  ['Isola delle Femmine', 38.1964148, 13.248103],
-  ['Monreale', 38.0821593, 13.2909174], ['Villabate', 38.0779382, 13.441592],
-  // Quartieri players asked for by name that have no OSM place node (Nominatim street positions near their centres, 2026-12-07): the CEP is San Giovanni Apostolo
-  ['CEP', 38.1343635, 13.309708], ['Sperone', 38.0987657, 13.4048986], ['Bonagia', 38.08217, 13.3570882], ['Borgo Vecchio', 38.1282784, 13.3585433],
-  ['Malaspina', 38.1262311, 13.3449665], ['Santa Maria di Gesù', 38.0832869, 13.3796983],
+  ['Centro storico', 38.0789, 13.5124],
+  ['Aspra', 38.1020, 13.5440],
+  ["Sant'Elia", 38.0870, 13.5550],
+  ['Santa Flavia', 38.0840, 13.5330],
+  ['Porticello', 38.0830, 13.5480],
+  ['Mongerbino', 38.0960, 13.5570],
+  ['Solanto', 38.0870, 13.5410],
+  ['Contrada Monaco', 38.0710, 13.5200],
+  ['Casteldaccia', 38.0530, 13.5300],
 ];
 
 const SPOTS = [
-  ['Quattro Canti', 38.115684, 13.361460], // the crossing itself (17.5 m E of the projection origin)
-  ['Teatro Massimo', 38.1199, 13.3573],
-  ['Cattedrale', 38.1146, 13.3558],
-  ['Palazzo dei Normanni', 38.1112, 13.3540],
-  ['Piazza Pretoria', 38.1151, 13.3622],
-  ['La Cala', 38.1203, 13.3676],
-  ['Stazione Centrale', 38.1092, 13.3655],
-  // More starting points (Nominatim/OSM positions). Keys 1-7 reach the first seven; the start picker lists all. A 4th item names the picker's group when the nearest quartiere centre is not the right one.
-  ['Vucciria (Piazza Garraffello)', 38.1179401, 13.3649292],
-  ['Piazza Marina', 38.1177752, 13.3686382],
-  ['Mercato del Capo', 38.1186189, 13.3540701],
-  ['Piazza Bellini', 38.1149189, 13.3625335],
-  ['Piazza San Domenico', 38.1188139, 13.3629446],
-  // outside the centro (Nominatim positions)
-  ['Politeama (Piazza Ruggero Settimo)', 38.1247846, 13.3559943, 'Politeama / Libertà'],
-  ['Via della Libertà', 38.1387821, 13.3465045, 'Politeama / Libertà'],
-  ['Porta Felice e Foro Italico', 38.1196317, 13.3715234],   // on the Foro Italico in front of the gate (the old point was on the road between its two piers: the lapa stood inside them, the camera in the stone)
-  ['Stadio Renzo Barbera', 38.1528194, 13.3420112],
-  ['La Favorita (Palazzina Cinese)', 38.1667781, 13.3303513],
-  ['Santuario di Santa Rosalia', 38.1680111, 13.3518430],
-  ['Mondello (la piazza)', 38.2077898, 13.3266288],
-  ['Castello Utveggio', 38.1520766, 13.3556805],
-  ['Castello della Zisa', 38.1161147, 13.3411786],
-  ['La Cuba (Corso Calatafimi)', 38.1080214, 13.3425349],
-  ['Villa Giulia e Orto Botanico', 38.1134959, 13.3756082],
-  ['Ponte dell\'Ammiraglio', 38.1051828, 13.3750044],
-  ['Tonnara Florio (Arenella)', 38.1516884, 13.3744234],
-  ['Giardino Inglese', 38.1312509, 13.3522947, 'Politeama / Libertà'],
-  ['Fiera del Mediterraneo', 38.1445037, 13.3565490],
-  ['Piazza Leoni (ingresso Favorita)', 38.1468260, 13.3433865],
-  ['Piazza Sant\'Anna', 38.1149181, 13.3651434],
-  ['Stazione Notarbartolo', 38.1315626, 13.3408256],
-  // Starts near the secrets and vendors that have no pin of their own (the parked cars at night, the Ballarò and Noce corners, the Ponte Corleone). Each sits on a road vertex 20 to 45 m from what it leads to, with the lapa facing it when the road allows. Street names from the world tiles.
-  ['Via Pietro Bonanno (Monte Pellegrino)', 38.152401, 13.361362, 'Monte Pellegrino'],
-  ['Via Padre Giordano Cascini (Monte Pellegrino)', 38.17508, 13.361156, 'Monte Pellegrino'],
-  ['Via Santuario (Monte Pellegrino)', 38.167059, 13.349603],
-  ['Viale del Fante (Favorita)', 38.149991, 13.342344, 'Resuttana'],
-  ['Via Antonino Cassarà', 38.151452, 13.339932],
-  ['Viale Ercole (Favorita)', 38.151714, 13.347661, 'Parco della Favorita'],
-  ['Piazza Ballarò', 38.1113556, 13.3615778],
-  ['Piazza Noce', 38.1219451, 13.3329544],
-  ['Ponte Corleone (Viale Regione Siciliana)', 38.090479, 13.343314],
+  ['Bagheria - Corso Umberto I', 38.0789, 13.5124],
+  ['Chiesa Madre di Bagheria', 38.0794, 13.5120],
+  ['Villa Palagonia', 38.0792, 13.5095],
+  ['Villa Cattolica', 38.0810, 13.5075],
+  ['Villa San Cataldo', 38.0770, 13.5060],
+  ['Stazione di Bagheria', 38.0810, 13.5140],
+  ['Aspra - Lungomare', 38.1020, 13.5440],
+  ['Aspra - Piazza', 38.1010, 13.5430],
+  ["Sant'Elia - Borgo marinaro", 38.0870, 13.5550],
+  ['Santa Flavia - Centro', 38.0840, 13.5330],
+  ['Porticello - Porto', 38.0830, 13.5480],
+  ['Solanto - Castello', 38.0870, 13.5410],
+  ['Mongerbino - Costa', 38.0960, 13.5570],
+  ['Casteldaccia - Centro', 38.0530, 13.5300],
 ];
-SPOTS.push(...POI_SPOTS); // points of interest from the pubs work (Piazza Magione), src/streetlife/pub-places.js
-// One start in each town around Palermo, on a named drivable road of the world tiles (the street names are the tiles' own), after the points above so no earlier number moves.
-SPOTS.push(
-  ['Bellolampo (Via Bellolampo)', 38.1365876, 13.2718908],
-  ['Isola delle Femmine (Via Giuseppe Garibaldi)', 38.1964148, 13.248103],
-  ['Monreale (Via Roma)', 38.0821593, 13.2909174],
-  ['Villabate (Corso Vittorio Emanuele)', 38.0779382, 13.441592],
-);
-SPOTS.push(['Discarica di Bellolampo (la strada di servizio)', 38.1448135, 13.2798741]);   // the bend of the service road where the track to the pit of the landfill mission leaves it (src/events/event-places.js DUMP)
-// One start in each neighbourhood of the start picker that had none within 1.2 km, on a named drivable road vertex of the world tiles close to its centre (the street names are the tiles' own), after the points above so no earlier number moves.
-SPOTS.push(
-  ['Altarello (Via Altarello)', 38.1098859, 13.3248704],
-  ['Baida (Piazza Baida)', 38.1141604, 13.2963169],
-  ['Boccadifalco (Via Boccadifalco)', 38.1085425, 13.3069445],
-  ['Borgo Nuovo (Largo Cefalù)', 38.1284122, 13.294925],
-  ['Passo di Rigano (Via Casalini)', 38.1262121, 13.3134949],
-  ['Uditore (Via Uditore)', 38.1315206, 13.3241602],
-  ['Cruillas (Via Andrea D\'Antoni)', 38.142608, 13.3200064],
-  ['Inserra (Via Inserra)', 38.1535995, 13.3011854],
-  ['Cardillo (Via Luigi Di Barca)', 38.1746037, 13.3003051],
-  ['Zen (Via Senocrate di Agrigento)', 38.180919, 13.317007],
-  ['Tommaso Natale (Piazza Tommaso Natale)', 38.1895756, 13.2867191],
-  ['Partanna (Via Partanna Mondello)', 38.1963279, 13.3108231],
-  ['Valdesi (Piazza Valdesi)', 38.1969141, 13.3320944],   // the owner, 3 Dec: in the square in front of U Barettu (the granita kiosk), on the piazza's ring
-  ['Addaura (Lungomare Cristoforo Colombo)', 38.1886384, 13.3514601],
-  ['Villagrazia (Via Agnetta)', 38.0785335, 13.3355221],
-  ['Molara (Via Molara)', 38.0813469, 13.310532],
-  ['Falsomiele (Largo Emilio Segre)', 38.0895485, 13.3571233],
-  ['Chiavelli (Via Belmonte Chiavelli)', 38.0826406, 13.3679645],
-  ['Brancaccio (Via Brancaccio)', 38.0952785, 13.3833271],
-  ['Ciaculli (Via Ciaculli)', 38.0786447, 13.4014871],
-  ['Roccella (Corso dei Mille)', 38.0921141, 13.4110643],
-  ['Bandita (Via Bandita)', 38.0975365, 13.4167253],
-  ['Acqua dei Corsari (Via Corselli ai Corsari)', 38.0918427, 13.4303969],
-  ['Croce Verde (Via Ciaculli)', 38.0695557, 13.4175119],
-);
-SPOTS.push(['Albero Falcone (Via Notarbartolo)', 38.132688, 13.3457466], ["Ulivo di via D'Amelio", 38.1430985, 13.3548153]);   // the two memorial trees (Manny, 6 Dec: fast travel to both): the nearest point of the street in front of each (src/landmarks/albero-falcone.js)
-// More neighbourhood pins (a player asked for "il CEP", 2026-12-07): the quartieri above that still had no pin of their own, and a few spots people name. Nominatim/OSM positions
-// on a street or square; the start snaps to the nearest road. After the points above so no earlier number moves.
-SPOTS.push(
-  ['CEP (Via Filippo Paladini)', 38.1343635, 13.309708, 'CEP'],
-  ['Sperone (Via Sperone)', 38.0987657, 13.4048986, 'Sperone'],
-  ['Bonagia (Via dell\'Antilope)', 38.08217, 13.3570882, 'Bonagia'],
-  ['Borgo Vecchio (Piazza Borgo Vecchio)', 38.1282784, 13.3585433, 'Borgo Vecchio'],
-  ['Malaspina (Via Malaspina)', 38.1262311, 13.3449665, 'Malaspina'],
-  ['Santa Maria di Gesù', 38.0832869, 13.3796983, 'Santa Maria di Gesù'],
-  ['Sferracavallo (Piazza Sferracavallo)', 38.1982151, 13.276741, 'Sferracavallo'],
-  ['Vergine Maria (Via Bordonaro)', 38.16538618, 13.36892133, 'Vergine Maria'],
-  ['Acquasanta', 38.1453985, 13.3674078, 'Acquasanta'],
-  ['San Lorenzo (Stazione San Lorenzo Colli)', 38.1627654, 13.3167936, 'San Lorenzo'],
-  ['Pallavicino', 38.1725334, 13.3276181, 'Pallavicino'],
-  ['Palasport Fondo Patti', 38.1914062, 13.3177749],
-  ['Sampolo (Via Sampolo)', 38.1380508, 13.3533918, 'Quartiere Matteotti'],
-  ['Villaggio Santa Rosalia (Piazza Montegrappa)', 38.1026193, 13.3522629, 'Villaggio Santa Rosalia'],
-  ['Villa Tasca', 38.0994289, 13.3290336],
-  ['Pagliarelli', 38.0899919, 13.3311531, 'Pagliarelli'],
-  ['Guadagna', 38.0984238, 13.3688168, 'Guadagna'],
-  ['Castello di Maredolce', 38.0923753, 13.387409, 'Settecannoli'],
-  ['Romagnolo', 38.1046408, 13.3886051, 'Romagnolo'],
-  ['Pomara', 38.0846449, 13.4341895, 'Pomara'],
-);
-// The university campus (the owner, 8 Dec 2026: a pin to teleport to). Viale delle Scienze beside Edificio 7; the start snaps to the nearest road, like every pin above, so the point
-// is the campus entrance on the street. Named as the campus jobs and the lap races call it (src/progress/goals.js, src/events/races.js: "l'università", Viale delle Scienze). After the points above so no earlier number moves.
-SPOTS.push(['Università (Viale delle Scienze)', 38.104552, 13.349332]);
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('view');
