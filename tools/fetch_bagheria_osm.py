@@ -28,11 +28,12 @@ USER_AGENT = "bagheria-drive-map-baker/0.1 (OpenStreetMap ODbL; github.com/lupet
 
 def query_text() -> str:
     areas = ";".join(f"area({3600000000 + rid})" for rid in RELATIONS)
-    # Fetch all ways in both municipal areas, then recurse to their nodes. This
-    # captures roads, building footprints, landuse, water and tagged amenities.
+    # The union must be assigned as one set: assigning only the last area would
+    # silently omit Bagheria and fetch Santa Flavia alone.
+    # Fetch all ways and relations in both municipal areas, then recurse to nodes.
     return f"""
 [out:json][timeout:240];
-{areas}->.municipalities;
+({areas};)->.municipalities;
 (
   way(area.municipalities);
   relation(area.municipalities);
