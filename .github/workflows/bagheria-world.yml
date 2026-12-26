@@ -1,0 +1,66 @@
+name: Build Bagheria world
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bagheria-world-build
+  cancel-in-progress: false
+
+jobs:
+  bake-world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: bagheria-map
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install map baker dependencies
+        run: python -m pip install --upgrade pip numpy shapely
+
+      - name: Download Bagheria and Santa Flavia OSM data
+        run: python tools/fetch_bagheria_osm.py data/bagheria-osm.json
+
+      - name: Bake centre data (buildings, roads, areas and labels)
+        run: python tools/bake.py data/bagheria-osm.json bagheria-data.js
+
+      - name: Generate the streamed 500 m world tiles
+        run: python tools/tiles.py --overpass
+
+      - name: Activate Bagheria in the browser runtime
+        run: python tools/activate_bagheria.py
+
+      - name: Validate generated world
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path(".")
+          data = (root / "bagheria-data.js").read_text(encoding="utf-8")
+          assert data.startswith("window.PALERMO_DATA="), "centre data global missing"
+          manifest = json.loads((root / "world/manifest.json").read_text(encoding="utf-8"))
+          assert manifest.get("tiles"), "no world tiles generated"
+          tiles = list((root / "world/tiles").glob("*.json"))
+          assert tiles, "no tile files generated"
+          print(f"Validated {len(tiles)} tiles; manifest bounds={manifest.get('bbox')}")
+          PY
+
+      - name: Commit generated Bagheria world to the working branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bagheria-data.js src/core/core.js index.html world/manifest.json world/tiles
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Build Bagheria world from OpenStreetMap"
+            git push origin HEAD:bagheria-map
+          fi
