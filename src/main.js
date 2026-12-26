@@ -146,6 +146,9 @@ const SPOTS = [
   ['Corso Butera', 38.07700, 13.51000],
   ['Via Bernardo Mattarella', 38.08200, 13.51000],
   ['Via Papa Giovanni XXIII', 38.08400, 13.50600],
+  // Piazza Levante, area commerciale in Via Papa Giovanni XXIII (civici 49-66).
+  // The pin follows the road corridor until the exact OSM plaza polygon is baked.
+  ['Piazza Levante - Via Papa Giovanni XXIII', 38.08400, 13.50600],
   ['Via De Spuches', 38.08100, 13.51700],
   ['Via Dante Alighieri', 38.08000, 13.50300],
   ['Via Ing. Giuseppe Bagnera', 38.08500, 13.50100],
