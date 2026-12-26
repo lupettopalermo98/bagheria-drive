@@ -386,23 +386,41 @@ def main(src, dst):
     # closed around the west so everything inland is ground.
     coast_ways = [w["nodes"] for w in ways.values()
                   if w.get("tags", {}).get("natural") == "coastline"]
-    chain = coast_ways.pop(0)
-    while coast_ways:
-        for i, c in enumerate(coast_ways):
-            if c[0] == chain[-1]:
-                chain += c[1:]
-            elif c[-1] == chain[0]:
-                chain = c[:-1] + chain
+    # Coastline ways can arrive in arbitrary order; join both ends until no segment fits.
+    if coast_ways:
+        chain = coast_ways.pop(0)
+        while coast_ways:
+            for i, c in enumerate(coast_ways):
+                if c[0] == chain[-1]:
+                    chain += c[1:]
+                elif c[-1] == chain[-1]:
+                    chain += c[-2::-1]
+                elif c[-1] == chain[0]:
+                    chain = c[:-1] + chain
+                elif c[0] == chain[0]:
+                    chain = c[:0:-1] + chain
+                else:
+                    continue
+                coast_ways.pop(i)
+                break
             else:
-                continue
-            coast_ways.pop(i)
-            break
-        else:
-            break
-    coast = [proj(*nodes[n]) for n in chain if n in nodes]
+                break
+        coast = [proj(*nodes[n]) for n in chain if n in nodes]
+    else:
+        coast = []
     far = 6000
-    first, last = coast[0], coast[-1]
-    land = coast + [(-far, last[1]), (-far, first[1] + far), (first[0], first[1] + far)]
+    if len(coast) >= 2:
+        first, last = coast[0], coast[-1]
+        land = coast + [(-far, last[1]), (-far, first[1] + far), (first[0], first[1] + far)]
+    else:
+        # Keep the bake usable if Overpass temporarily omits coastline data.
+        # The downloader separately requests the full Bagheria/Santa Flavia shoreline.
+        s, w_, n, e_ = BBOX
+        x0, z1 = proj(s, w_)
+        x1, z0 = proj(n, e_)
+        land = [(x0 - far, z0 - far), (x1 + far, z0 - far),
+                (x1 + far, z1 + far), (x0 - far, z1 + far)]
+        print("WARNING: no coastline ways in OSM dump; using temporary all-land fallback", file=sys.stderr)
 
     s, w_, n, e_ = BBOX
     x0, z1 = proj(s, w_)
