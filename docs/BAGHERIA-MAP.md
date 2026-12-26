@@ -29,12 +29,12 @@ Questa è una conversione della mappa, non una riscrittura del gioco.
 
 Il mondo deve comprendere Bagheria, Aspra, Sant'Elia, Santa Flavia e Porticello,
 con le strade di collegamento necessarie a formare un'unica area esplorabile.
-Per il primo perimetro di estrazione si userà l'unione dei confini amministrativi
-OpenStreetMap di Bagheria (relazione 39531) e Santa Flavia (relazione 39491).
-Questo comprende Aspra nel territorio di Bagheria e Sant'Elia/Porticello nel
-territorio di Santa Flavia. Il bounding box numerico sarà calcolato direttamente
-sulle geometrie delle due relazioni, con un margine tecnico per le strade di
-collegamento: non va stimato a mano.
+Il perimetro di estrazione dovrà coprire i confini amministrativi OpenStreetMap
+di Bagheria (relazione 39531) e Santa Flavia (relazione 39491), includendo Aspra,
+Sant'Elia e Porticello. È stato aggiunto in `tools/bagheria_config.py` un
+bounding box iniziale provvisorio e un'origine locale centrata su Bagheria.
+Prima del bake il rettangolo va ricalcolato sulle geometrie effettive delle
+relazioni e ampliato solo quanto serve per le strade di collegamento.
 
 ## Sequenza di conversione
 
@@ -57,8 +57,9 @@ collegamento: non va stimato a mano.
 - [x] Branch di lavoro `bagheria-map`.
 - [x] Piano di conversione documentato.
 - [x] Individuate le relazioni OSM dei due comuni: Bagheria 39531 e Santa Flavia 39491.
-- [ ] Scaricate e verificate le geometrie dei confini e calcolato il bounding box.
-- [ ] Nuovi dati OSM e terreno.
+- [x] Aggiunta configurazione geografica iniziale per i tool di bake.
+- [ ] Scaricare e verificare le geometrie delle relazioni; rendere definitivo il bounding box.
+- [ ] Nuovi dati OSM e terreno (non ancora scaricati né generati).
 - [ ] Nuovi tile e manifest.
 - [ ] Minimap, spawn e luoghi adattati.
 - [ ] Test di gioco e pubblicazione.
