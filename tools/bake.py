@@ -1,6 +1,6 @@
-"""Bake an Overpass JSON dump of central Palermo into palermo-data.js.
+"""Bake OSM data using the active city configuration.
 
-Coordinates are projected to local metres around Quattro Canti:
+Coordinates are projected to local metres around the configured city origin:
 x grows east, z grows south (three.js convention, -z is north).
 
 If data/lidar.json (from tools/lidar.py) and data/terrarium/ tiles sit next to
@@ -13,12 +13,11 @@ import math
 import os
 import sys
 
-LAT0, LON0 = 38.11572, 13.36126  # Quattro Canti
+from bagheria_config import LAT0, LON0, BBOX
 KX = math.cos(math.radians(LAT0)) * 111320.0
 KZ = 110540.0
 
-# Area the car is allowed to roam in (same box the Overpass query used).
-BBOX = (38.1060, 13.3500, 38.1240, 13.3730)  # s, w, n, e
+
 
 ROAD_WIDTH = {
     "primary": 11, "secondary": 10, "tertiary": 8, "unclassified": 6,
