@@ -132,6 +132,9 @@ const SPOTS = [
   ['Piazza Madrice - Chiesa Madre', 38.07835, 13.50630],
   ['Villa Palagonia - Villa dei Mostri', 38.07972, 13.51143],
   ['Villa Valguarnera', 38.07651, 13.51569],
+  // Residential condominium, Via Alcide De Gasperi 2; approximate map pin,
+  // snap to the exact building footprint from OSM before baking geometry.
+  ['Condominio - Via Alcide De Gasperi 2', 38.07690, 13.51620],
   ['Palazzo Butera-Branciforti', 38.07670, 13.50740],
   ['Municipio di Bagheria', 38.07893, 13.51102],
   ['Villa Cattolica - Museo Guttuso', 38.08980, 13.50160],
